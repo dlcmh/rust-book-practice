@@ -1,0 +1,34 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Rust: Build Active File",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "-c",
+                "pkg=$(echo '${relativeFileDirname}' | cut -d'/' -f1); name='${fileBasenameNoExtension}'; if [ \"$name\" = 'main' ]; then bin=\"$pkg\"; else bin=\"$name\"; fi; cargo build -q -p \"$pkg\" --bin \"$bin\""
+            ],
+            "problemMatcher": ["$rustc"]
+        },
+        {
+            "label": "Rust: Build & Run Active File",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "-c",
+                "pkg=$(echo '${relativeFileDirname}' | cut -d'/' -f1); name='${fileBasenameNoExtension}'; if [ \"$name\" = 'main' ]; then bin=\"$pkg\"; else bin=\"$name\"; fi; input=\"$pkg/samples/$bin.in\"; [ -f \"$input\" ] || input=\"$pkg/input.txt\"; if [ -f \"$input\" ]; then cargo run -q -p \"$pkg\" --bin \"$bin\" < \"$input\"; else cargo run -q -p \"$pkg\" --bin \"$bin\"; fi"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": ["$rustc"]
+        }
+    ]
+}
