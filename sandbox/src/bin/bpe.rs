@@ -1,8 +1,11 @@
 use std::collections::HashMap;
 
+type TokenId = u16;
+type LearnedMergeRule = ((TokenId, TokenId), TokenId);
+
 /// Learn `num_merges` merge rules from `data`.
 /// Returns list of (pair, new_token_id) rules.
-fn learn_bpe(data: &[u8], num_merges: usize) -> Vec<((u16, u16), u16)> {
+fn learn_bpe(data: &[u8], num_merges: usize) -> Vec<LearnedMergeRule> {
     // Start: each byte is its own token id (0..=255)
     let mut tokens: Vec<u16> = data.iter().map(|&b| b as u16).collect();
     let mut rules = Vec::new();
@@ -39,7 +42,7 @@ fn learn_bpe(data: &[u8], num_merges: usize) -> Vec<((u16, u16), u16)> {
 }
 
 /// Encode using learned rules (in order).
-fn encode(data: &[u8], rules: &[((u16, u16), u16)]) -> Vec<u16> {
+fn encode(data: &[u8], rules: &[LearnedMergeRule]) -> Vec<u16> {
     let mut tokens: Vec<u16> = data.iter().map(|&b| b as u16).collect();
     for &(pair, new_id) in rules {
         let mut out = Vec::with_capacity(tokens.len());
@@ -59,7 +62,7 @@ fn encode(data: &[u8], rules: &[((u16, u16), u16)]) -> Vec<u16> {
 }
 
 /// Decode token ids back to bytes by reversing merges.
-fn decode(tokens: &[u16], rules: &[((u16, u16), u16)]) -> Vec<u8> {
+fn decode(tokens: &[u16], rules: &[LearnedMergeRule]) -> Vec<u8> {
     // Build expansion map: id -> (left, right), then expand recursively.
     let mut expansions: HashMap<u16, (u16, u16)> = HashMap::new();
     for &((a, b), id) in rules {
