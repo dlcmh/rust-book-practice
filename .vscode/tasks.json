@@ -29,6 +29,21 @@
                 "clear": true
             },
             "problemMatcher": ["$rustc"]
+        },
+        {
+            "label": "Rust: Doc Active File",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "-c",
+                "pkg=$(echo '${relativeFileDirname}' | cut -d'/' -f1); name='${fileBasenameNoExtension}'; if [ \"$name\" = 'main' ]; then bin=\"$pkg\"; else bin=\"$name\"; fi; cargo doc -p \"$pkg\" --bin \"$bin\" --no-deps --document-private-items --open"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": []
         }
     ]
 }
